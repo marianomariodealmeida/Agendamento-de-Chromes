@@ -727,3 +727,76 @@ img, input, select, textarea, button { max-width: 100%; }
   body { background: #fff; }
   .card { box-shadow: none; border: 1px solid #ddd; }
 }
+
+/* ============================================================
+   MOBILE — v4 (correções da auditoria mobile)
+   - Navegação visível no celular (barra de atalhos, sem sumir)
+   - Campos com 16px (sem zoom automático no iPhone)
+   - Alvos de toque com pelo menos 44px
+   - Calendário com dias maiores e mais legíveis
+   - Tabelas do admin viram cards no celular (sem rolar de lado)
+   ============================================================ */
+
+/* Campos nunca abaixo de 16px: evita o zoom do Safari ao focar */
+.input, .select, .textarea { font-size: 16px; }
+
+/* Botões e ícones com alvo de toque confortável */
+.btn { min-height: 44px; }
+.btn-icon { width: 44px; height: 44px; }
+.btn-sm, .row-actions .btn { min-height: 40px; }
+
+@media (max-width: 640px) {
+  /* Tabelas (admin) como cards empilhados */
+  .table-wrap { overflow-x: visible; border: none; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td {
+    display: block; width: 100%;
+  }
+  .table-wrap thead { display: none; }
+  .table-wrap tr {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .85rem 1rem;
+    margin-bottom: .75rem;
+    background: var(--surface-solid);
+  }
+  .table-wrap td {
+    border: none; padding: .22rem 0;
+    white-space: normal; word-break: break-word;
+    font-size: .92rem;
+  }
+  .table-wrap td:first-child { font-weight: 700; font-size: 1rem; }
+  .table-wrap td.empty { text-align: center; font-weight: 400; }
+  .table-wrap .row-actions { margin-top: .5rem; }
+  .table-wrap .row-actions .btn { flex: 1; }
+}
+
+@media (max-width: 560px) {
+  /* Navegação não some: vira barra de atalhos rolável sob o topo */
+  .nav {
+    display: flex; order: 3; width: 100%;
+    gap: .4rem; padding: .45rem 0 .15rem;
+    overflow-x: auto; flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    flex: 0 0 auto; white-space: nowrap;
+    display: inline-flex; align-items: center;
+    min-height: 44px; padding: .55rem .95rem;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: .88rem; font-weight: 600;
+  }
+  .btn-icon { width: 44px; height: 44px; font-size: 1rem; }
+
+  /* Calendário: dias maiores, número legível */
+  .calendar-grid { gap: 4px; }
+  .cal-day { min-height: 64px; padding: .35rem; border-radius: 10px; }
+  .cal-day-num { font-size: .92rem; font-weight: 700; }
+  .cal-toolbar .btn { min-height: 44px; padding: .5rem .8rem; font-size: .85rem; }
+  .cal-count { min-width: 20px; height: 20px; font-size: .72rem; }
+}
+
+@media (max-width: 400px) {
+  .cal-day { min-height: 56px; padding: .3rem; }
+  .cal-day-num { font-size: .85rem; }
+}
