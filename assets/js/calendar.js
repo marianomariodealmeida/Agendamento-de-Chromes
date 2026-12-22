@@ -168,7 +168,6 @@
                 ? it.periodo
                 : "aula";
               const turma = String(it.turma_nome || "").trim();
-              const professor = String(it.professor_nome || "").trim();
 
               return `
             <div class="list-item">
@@ -179,10 +178,9 @@
                   it.status === "pendente" ? "Aguardando aprovação" : "Confirmado"
                 }</div>
                 ${
-                  turma || professor
+                  turma
                     ? `<div class="meta cal-day-details">
                         ${turma ? `<span><b>Turma:</b> ${U.escapeHtml(turma)}</span>` : ""}
-                        ${professor ? `<span><b>Agendado por:</b> ${U.escapeHtml(professor)}</span>` : ""}
                       </div>`
                     : ""
                 }

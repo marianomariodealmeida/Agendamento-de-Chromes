@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://marianomariodealmeida.github.io; connect-src 'self' https://bwfumyculbfrmcahsbaz.supabase.co wss://bwfumyculbfrmcahsbaz.supabase.co https://kqzvzjxbfwygympksnwa.supabase.co https://plpqxdwtnabnogxizzuf.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Entre ou crie sua conta para agendar os Chromebooks da escola." />
   <meta name="color-scheme" content="light dark" />
@@ -52,7 +54,6 @@
 
         <div class="tabs">
           <button class="tab active" data-tab="login" type="button">Entrar</button>
-          <button class="tab" data-tab="cadastro" type="button">Criar conta</button>
         </div>
 
         <!-- LOGIN -->
@@ -69,21 +70,7 @@
         </form>
 
         <!-- CADASTRO -->
-        <form id="form-cadastro" hidden>
-          <div class="field">
-            <label for="cad-nome">Nome completo</label>
-            <input class="input" type="text" id="cad-nome" placeholder="Maria Silva" required />
-          </div>
-          <div class="field">
-            <label for="cad-email">E-mail institucional</label>
-            <input class="input" type="email" id="cad-email" placeholder="seu.nome@escola.edu.br" required />
-          </div>
-          <div class="field">
-            <label for="cad-senha">Senha (mínimo 6 caracteres)</label>
-            <input class="input" type="password" id="cad-senha" placeholder="••••••••" minlength="6" required />
-          </div>
-          <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
-        </form>
+        <p class="auth-note">Não tem conta? Procure o administrador do sistema para criar seu acesso.</p>
       </div>
     </div>
   </main>
@@ -95,7 +82,7 @@
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
   <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/theme.js"></script>
