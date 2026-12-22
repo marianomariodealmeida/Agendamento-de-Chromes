@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://marianomariodealmeida.github.io; connect-src 'self' https://bwfumyculbfrmcahsbaz.supabase.co wss://bwfumyculbfrmcahsbaz.supabase.co https://kqzvzjxbfwygympksnwa.supabase.co https://plpqxdwtnabnogxizzuf.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Acompanhe e solicite o uso do carrinho móvel de Chromebooks." />
+  <meta name="description" content="Agende os Chromebooks da sua unidade." />
   <meta name="color-scheme" content="light dark" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <title>Meu Painel — ChromeAgenda</title>
@@ -54,9 +54,10 @@
     <!-- ============ FORMULÁRIO ============ -->
     <div class="card">
       <h2 class="card-title">Novo agendamento</h2>
-      <p class="card-sub">Agende o uso do carrinho de Chromebooks. A confirmação é automática quando o horário está livre.</p>
+      <p class="card-sub">Agende os Chromebooks por dia, horário de aula e turma, na sua unidade. A confirmação é automática quando o horário está livre.</p>
 
       <form id="form-agendamento">
+        <div class="field"><label for="unidade">Unidade</label><select class="select" id="unidade" required></select></div>
         <div class="field">
           <label for="data">Data</label>
           <input class="input" type="date" id="data" name="data" required />

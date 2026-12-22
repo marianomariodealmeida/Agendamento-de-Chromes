@@ -76,6 +76,7 @@
   <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/guard.js"></script>
   <script>
     const form = document.getElementById("form-admin");
 
@@ -101,13 +102,9 @@
         );
       }
 
-      const { data: perfil } = await db
-        .from("perfis")
-        .select("cargo")
-        .eq("id", data.user.id)
-        .maybeSingle();
+      const ctx = await Auth.getContexto();
 
-      if (perfil?.cargo !== "admin") {
+      if (!ctx || (!ctx.adminGeral && !ctx.adminUnidades.length)) {
         await db.auth.signOut();
         btn.disabled = false;
         btn.textContent = "Entrar como Admin";

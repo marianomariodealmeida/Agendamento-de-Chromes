@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://marianomariodealmeida.github.io; connect-src 'self' https://bwfumyculbfrmcahsbaz.supabase.co wss://bwfumyculbfrmcahsbaz.supabase.co https://kqzvzjxbfwygympksnwa.supabase.co https://plpqxdwtnabnogxizzuf.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Consulte a disponibilidade e agende o carrinho móvel de Chromebooks da escola." />
+  <meta name="description" content="Agendamento de Chromebooks por unidade escolar." />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#2563eb" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -39,7 +39,7 @@
 
       <nav class="nav">
         <a href="index.html">Início</a>
-        <a href="#calendario">Calendário</a>
+        
         <a href="agendamento-usuario.html">Meu painel</a>
       </nav>
 
@@ -61,12 +61,11 @@
       <div>
         <h1 data-home-title>Reserve os <span>Chromebooks</span> da escola em segundos.</h1>
         <p data-home-subtitle>
-          Consulte a disponibilidade do carrinho móvel, faça sua solicitação e acompanhe
-          a aprovação — tudo em um só lugar, sem papel e sem conflito de horários.
+          Agendamento de Chromebooks por unidade escolar: escolha o dia, o horário de aula e a turma, sem papel e sem conflito de horários.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="agendamento-usuario.html" data-btn-primary>Fazer agendamento</a>
-          <a class="btn btn-ghost" href="#calendario" data-btn-secondary>Ver calendário</a>
+          <a class="btn btn-ghost" href="login.html" data-btn-secondary>Entrar / criar conta</a>
         </div>
       </div>
       <div class="hero-visual" id="hero-visual">
@@ -74,7 +73,21 @@
       </div>
     </section>
 
-    <section class="container" id="calendario">
+    <section class="container">
+      <div class="card">
+        <h2 class="card-title">Como funciona</h2>
+        <div class="grid-3">
+          <div><h3>1. Cadastre-se</h3><p>Crie sua conta escolhendo a unidade (ou as unidades) onde você atua. O administrador de cada unidade aprova seu vínculo e define seu cargo.</p></div>
+          <div><h3>2. Agende</h3><p>Professor(a) aprovado(a) agenda os Chromebooks por dia, horário de aula e turma, na sua unidade. Coordenador(a) e orientador(a) acompanham pelo calendário da unidade.</p></div>
+          <div><h3>3. Administre</h3><p>O admin de cada unidade aprova usuários e agendamentos e cuida de datas, horários e turmas da unidade dele. Cada unidade é um ambiente separado: ninguém vê os dados da outra.</p></div>
+        </div>
+        <p class="card-sub">Quem pode o quê: visitante vê esta página; usuário pendente aguarda aprovação; professor(a) aprovado(a) agenda; admin de unidade gerencia a unidade dele; admin geral gerencia todas as unidades e cargos.</p>
+      </div>
+    </section>
+
+    <section class="container" id="calendario" hidden>
+      <div class="field" style="max-width:340px"><label for="sel-unidade">Unidade</label>
+      <select class="select" id="sel-unidade"></select></div>
       <div class="card">
         <h2 class="card-title">Calendário de agendamentos</h2>
         <p class="card-sub">Clique em um dia para ver os detalhes.</p>
@@ -137,6 +150,20 @@
         await Banners.renderHero("#hero-visual");
       } catch (err) { console.warn("[index] banners:", err); }
 
+      (async () => {
+        const ctx = await Auth.getContexto();
+        if (ctx && (ctx.adminGeral || ctx.aprovados.length)) {
+          document.getElementById("calendario").hidden = false;
+          const unidades = ctx.adminGeral ? await Auth.listarUnidades()
+            : ctx.aprovados.map((v) => v.unidade).filter(Boolean);
+          const sel = document.getElementById("sel-unidade");
+          sel.innerHTML = unidades.map((u) =>
+            `<option value="${u.id}">${U.escapeHtml(u.sigla)} — ${U.escapeHtml(u.nome)}</option>`).join("");
+          const atual = Auth.unidadeAtualId(ctx) || unidades[0]?.id;
+          if (atual) { sel.value = atual; Auth.setUnidadeAtual(atual); }
+          sel.addEventListener("change", () => { Auth.setUnidadeAtual(sel.value); location.reload(); });
+        }
+      })();
       Auth.renderHeaderUser("#user-area", {
         loginHref: "login.html",
         painelHref: "agendamento-usuario.html",

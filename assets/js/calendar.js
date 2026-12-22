@@ -33,54 +33,26 @@
 
   async function fetchMonth() {
     const { gridStart, gridEnd } = monthRange(state.ref);
-
-    // View pública: não expõe nome de professor, sala nem observações.
-    // O horário de aula é buscado à parte para exibir os detalhes do turno.
-    // Logado e aprovado: agenda_completa (professor, turma, sala).
-    // Visitante/pendente: agenda_publica mínima (só ocupação).
-    const { data: sess } = await db.auth.getSession();
-    const fonte = sess?.session ? "agenda_completa" : "agenda_publica";
-    let agendaQuery = db
-      .from(fonte)
-      .select("*")
-      .gte("data", U.toISODate(gridStart))
-      .lte("data", U.toISODate(gridEnd))
+    const ctx = await window.Auth.getContexto();
+    if (!ctx || (!ctx.adminGeral && !ctx.aprovados.length)) { state.items=[]; state.loaded=true; render(); return; }
+    const unidadeId = window.Auth.unidadeAtualId(ctx) ||
+      (await window.Auth.listarUnidades())[0]?.id;
+    let agendaQuery = db.from("agenda_completa").select("*")
+      .gte("data", U.toISODate(gridStart)).lte("data", U.toISODate(gridEnd))
       .order("data", { ascending: true });
-    const [agendaRes0, horariosRes] = await Promise.all([
-      agendaQuery,
-      db
-        .from("horarios_aula")
-        .select("id, rotulo, hora_inicio, hora_fim")
-        .order("hora_inicio", { ascending: true }),
-    ]);
-
-    let agendaRes = agendaRes0;
-    if (agendaRes.error || (fonte === "agenda_completa" && !(agendaRes.data || []).length)) {
-      // Pendente/sem permissão ou mês vazio na completa: confirma na pública
-      const pub = await db.from("agenda_publica").select("*")
-        .gte("data", U.toISODate(gridStart)).lte("data", U.toISODate(gridEnd))
-        .order("data", { ascending: true });
-      if (!pub.error && (agendaRes.error || (pub.data || []).length)) agendaRes = pub;
-    }
+    if (unidadeId) agendaQuery = agendaQuery.eq("unidade_id", unidadeId);
+    let horariosQuery = db.from("horarios_aula").select("id, rotulo, hora_inicio, hora_fim")
+      .order("hora_inicio", { ascending: true });
+    if (unidadeId) horariosQuery = horariosQuery.eq("unidade_id", unidadeId);
+    const [agendaRes, horariosRes] = await Promise.all([agendaQuery, horariosQuery]);
     const { data, error } = agendaRes;
-
     if (error) {
       console.error("[calendar]", error);
       U.toast("Não foi possível carregar o calendário.", "error");
       state.items = [];
-    } else {
-      state.items = data || [];
-    }
-
-    if (horariosRes.error) {
-      console.warn("[calendar] horários:", horariosRes.error.message);
-      state.horarios = {};
-    } else {
-      state.horarios = Object.fromEntries(
-        (horariosRes.data || []).map((h) => [h.id, h])
-      );
-    }
-
+    } else state.items = data || [];
+    state.horarios = horariosRes.error ? {} :
+      Object.fromEntries((horariosRes.data || []).map((h) => [h.id, h]));
     state.loaded = true;
     render();
   }
@@ -199,7 +171,7 @@
                         ${turma ? `<span><b>Turma:</b> ${U.escapeHtml(turma)}</span>` : ""}
                         ${sala ? `<span><b>Sala:</b> ${U.escapeHtml(sala)}</span>` : ""}
                       </div>`
-                    : `<div class="meta">${U.escapeHtml(String(it.quantidade || ""))} Chromebook(s) — detalhes só para usuários aprovados</div>`
+                    : `<div class="meta">Agendamento de Chromebooks</div>`
                 }
               </div>
             </div>`;

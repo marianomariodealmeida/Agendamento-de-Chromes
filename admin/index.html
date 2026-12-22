@@ -48,17 +48,47 @@
 
   <main class="container" style="padding-block:1.5rem 3rem">
 
+    <div class="field" style="max-width:380px"><label for="sel-unidade-admin">Unidade</label>
+    <select class="select" id="sel-unidade-admin"></select></div>
     <div class="admin-tabs">
-      <button class="admin-tab active" data-tab="layout">Layout do site</button>
-      <button class="admin-tab" data-tab="usuarios">Usuários</button>
-      <button class="admin-tab" data-tab="chromebooks">Chromebooks</button>
-      <button class="admin-tab" data-tab="carrinhos">Carrinhos</button>
+      <button class="admin-tab" data-tab="unidades" data-so-geral hidden>Unidades</button>
+      <button class="admin-tab active" data-tab="usuarios">Usuários</button>
       <button class="admin-tab" data-tab="agendamentos">Agendamentos</button>
       <button class="admin-tab" data-tab="datas">Datas e horários</button>
+      <button class="admin-tab" data-tab="layout" data-so-geral hidden>Layout do site</button>
+    </div>
+
+    <!-- ============ ABA UNIDADES (admin geral) ============ -->
+    <div class="admin-panel" id="panel-unidades" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title" id="unidade-form-titulo">Nova unidade</h2>
+          <form id="form-unidade">
+            <input type="hidden" name="id">
+            <div class="grid-2">
+              <div class="field"><label>Sigla</label><input class="input" name="sigla" required placeholder="CACLI"></div>
+              <div class="field"><label>CNPJ</label><input class="input" name="cnpj"></div>
+            </div>
+            <div class="field"><label>Nome completo</label><input class="input" name="nome" required></div>
+            <div class="field"><label>Endereço</label><input class="input" name="endereco"></div>
+            <div class="grid-2">
+              <div class="field"><label>Telefone</label><input class="input" name="telefone"></div>
+              <div class="field"><label>E-mail</label><input class="input" name="email" type="email"></div>
+            </div>
+            <div class="field"><label>Observações</label><textarea class="textarea" name="observacoes"></textarea></div>
+            <div class="field"><label style="font-weight:500"><input type="checkbox" name="ativa" checked style="width:auto"> Unidade ativa</label></div>
+            <button class="btn btn-primary btn-block" type="submit">Salvar unidade</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Unidades cadastradas</h2>
+          <div class="list" id="lista-unidades"></div>
+        </div>
+      </div>
     </div>
 
     <!-- ============ ABA LAYOUT ============ -->
-    <div class="admin-panel" id="panel-layout">
+    <div class="admin-panel" id="panel-layout" hidden>
       <div class="grid-2">
         <div class="card">
           <h2 class="card-title">Identidade do site</h2>
@@ -133,108 +163,19 @@
     </div>
 
     <!-- ============ ABA USUÁRIOS ============ -->
-    <div class="admin-panel" id="panel-usuarios" hidden>
+    <div class="admin-panel" id="panel-usuarios">
       <div class="card">
         <h2 class="card-title">Usuários cadastrados</h2>
-        <p class="card-sub">Aprove novos usuários definindo cargo e sigla do colégio (ex.: CACLI, CAP, CASA), edite ou exclua usuários.</p>
+        <p class="card-sub">Vínculos desta unidade: aprove ou recuse solicitações, defina cargos e remova vínculos.</p>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Nome</th><th>E-mail</th><th>Status</th><th>Cargo</th><th>Sigla do colégio</th><th>Log</th><th>Criado em</th><th>Ações</th></tr>
+              <tr><th>Nome</th><th>E-mail</th><th>Status</th><th>Cargo</th><th>Solicitado em</th><th>Ações</th></tr>
             </thead>
             <tbody id="tabela-usuarios">
-              <tr><td colspan="8" class="empty">Carregando…</td></tr>
+              <tr><td colspan="6" class="empty">Carregando…</td></tr>
             </tbody>
           </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ ABA CHROMEBOOKS ============ -->
-    <div class="admin-panel" id="panel-chromebooks" hidden>
-      <div class="grid-2">
-        <div class="card">
-          <h2 class="card-title">Adicionar Chromebook</h2>
-          <form id="form-chromebook">
-            <div class="field">
-              <label>Nome / Identificação</label>
-              <input class="input" name="nome" required />
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Nº de Série</label>
-                <input class="input" name="numero_serie" />
-              </div>
-              <div class="field">
-                <label>Nº Atribuído</label>
-                <input class="input" name="numero_atribuido" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Polegadas</label>
-                <input class="input" type="number" step="0.1" name="polegadas" placeholder="11.6" />
-              </div>
-              <div class="field">
-                <label>Carrinho</label>
-                <select class="select" name="carrinho_id" id="cb-carrinho"></select>
-              </div>
-            </div>
-            <div class="field">
-              <label>Status</label>
-              <select class="select" name="status">
-                <option value="disponivel">Disponível</option>
-                <option value="manutencao">Manutenção</option>
-                <option value="inativo">Inativo</option>
-              </select>
-            </div>
-            <button class="btn btn-primary btn-block" type="submit">Adicionar</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2 class="card-title">Chromebooks cadastrados</h2>
-          <p class="card-sub" id="cb-total">—</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Nome</th><th>Nº Série</th><th>Atribuído</th><th>Polegadas</th><th>Carrinho</th><th>Status</th><th></th></tr>
-              </thead>
-              <tbody id="tabela-chromebooks">
-                <tr><td colspan="7" class="empty">Carregando…</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ============ ABA CARRINHOS ============ -->
-    <div class="admin-panel" id="panel-carrinhos" hidden>
-      <div class="grid-2">
-        <div class="card">
-          <h2 class="card-title">Novo carrinho</h2>
-          <form id="form-carrinho">
-            <div class="field">
-              <label>Nome</label>
-              <input class="input" name="nome" required placeholder="Ex.: Carrinho A" />
-            </div>
-            <div class="field">
-              <label>Descrição</label>
-              <textarea class="textarea" name="descricao"></textarea>
-            </div>
-            <div class="field">
-              <label>Localização</label>
-              <input class="input" name="localizacao" placeholder="Ex.: Sala dos professores" />
-            </div>
-            <button class="btn btn-primary btn-block" type="submit">Criar carrinho</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2 class="card-title">Carrinhos existentes</h2>
-          <p class="card-sub" id="cr-total">—</p>
-          <div class="list" id="lista-carrinhos"></div>
         </div>
       </div>
     </div>
@@ -260,7 +201,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Data</th><th>Horário</th><th>Professor</th><th>Turma</th><th>Qtd</th><th>Carrinho</th><th>Status</th><th>Ações</th></tr>
+              <tr><th>Data</th><th>Horário</th><th>Professor</th><th>Turma</th><th>Sala</th><th>Status</th><th>Ações</th></tr>
             </thead>
             <tbody id="tabela-agendamentos">
               <tr><td colspan="8" class="empty">Carregando…</td></tr>
@@ -275,7 +216,7 @@
       <div class="grid-2">
         <div class="card">
           <h2 class="card-title">Datas especiais / eventos</h2>
-          <p class="card-sub">Bloqueie um ou todos os carrinhos em datas específicas.</p>
+          <p class="card-sub">Bloqueie agendamentos desta unidade em datas específicas.</p>
 
           <form id="form-evento">
             <div class="field">
@@ -296,12 +237,7 @@
                 <input class="input" type="date" name="data_fim" required />
               </div>
             </div>
-            <div class="field">
-              <label>Carrinho afetado</label>
-              <select class="select" name="carrinho_id" id="ev-carrinho">
-                <option value="">Todos os carrinhos</option>
-              </select>
-            </div>
+            
             <button class="btn btn-primary btn-block" type="submit">Adicionar evento</button>
           </form>
 
@@ -311,7 +247,7 @@
         <div>
           <div class="card" style="margin-bottom:1rem">
             <h2 class="card-title">Bloqueio de agendamento antecipado</h2>
-            <p class="card-sub">Horas mínimas entre a reserva e o uso.</p>
+            <p class="card-sub">Horas mínimas entre a reserva e o uso, nesta unidade.</p>
             <form id="form-bloqueio">
               <div class="field">
                 <label>Horas de bloqueio (padrão 24)</label>

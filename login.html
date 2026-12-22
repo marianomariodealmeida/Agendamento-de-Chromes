@@ -84,8 +84,9 @@
             <label for="cad-senha">Senha (mínimo 8 caracteres)</label>
             <input class="input" type="password" id="cad-senha" autocomplete="new-password" required />
           </div>
+          <div class="field"><label>Unidade(s) onde você atua</label><div id="cad-unidades">Carregando unidades…</div></div>
           <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
-          <p class="auth-note">Após o cadastro, sua conta fica aguardando aprovação do administrador, que define seu cargo e a sigla do colégio.</p>
+          <p class="auth-note">Após o cadastro, o administrador de cada unidade escolhida aprova seu vínculo e define seu cargo.</p>
         </form>
       </div>
     </div>
@@ -102,6 +103,7 @@
   <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/guard.js"></script>
   <script src="assets/js/auth.js"></script>
 </body>
 </html>
