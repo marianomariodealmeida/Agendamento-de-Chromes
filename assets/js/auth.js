@@ -23,10 +23,14 @@
   async function redirectByRole(userId) {
     const { data: perfil } = await db
       .from("perfis")
-      .select("cargo")
+      .select("cargo, aprovado")
       .eq("id", userId)
       .maybeSingle();
 
+    if (perfil && perfil.aprovado === false) {
+      await db.auth.signOut();
+      return toast("Sua conta está aguardando aprovação do administrador.", "info", 8000);
+    }
     window.location.href = perfil?.cargo === "admin" ? "admin/" : "agendamento-usuario.html";
   }
 
@@ -69,7 +73,7 @@
       const email = document.getElementById("cad-email").value.trim();
       const senha = document.getElementById("cad-senha").value;
 
-      if (senha.length < 6) return toast("A senha deve ter pelo menos 6 caracteres.", "error");
+      if (senha.length < 8) return toast("A senha deve ter pelo menos 8 caracteres.", "error");
 
       btn.disabled = true;
       btn.textContent = "Criando conta...";
@@ -88,13 +92,13 @@
       // Fallback: garante o registro em `perfis` (caso o trigger não exista)
       if (data.user) {
         await db.from("perfis").upsert(
-          { id: data.user.id, nome, email, cargo: "professor" },
+          { id: data.user.id, nome, email, cargo: "professor", aprovado: false },
           { onConflict: "id" }
         );
       }
 
       if (data.session) {
-        toast("Conta criada com sucesso!", "success");
+        toast("Conta criada! Aguardando aprovação do administrador.", "info", 8000);
         await redirectByRole(data.user.id);
       } else {
         toast("Conta criada! Confirme seu e-mail para entrar.", "info", 7000);

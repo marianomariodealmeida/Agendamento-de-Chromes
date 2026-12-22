@@ -36,19 +36,32 @@
 
     // View pública: não expõe nome de professor, sala nem observações.
     // O horário de aula é buscado à parte para exibir os detalhes do turno.
-    const [agendaRes, horariosRes] = await Promise.all([
-      db
-        .from("agenda_publica")
-        .select("*")
-        .gte("data", U.toISODate(gridStart))
-        .lte("data", U.toISODate(gridEnd))
-        .order("data", { ascending: true }),
+    // Logado e aprovado: agenda_completa (professor, turma, sala).
+    // Visitante/pendente: agenda_publica mínima (só ocupação).
+    const { data: sess } = await db.auth.getSession();
+    const fonte = sess?.session ? "agenda_completa" : "agenda_publica";
+    let agendaQuery = db
+      .from(fonte)
+      .select("*")
+      .gte("data", U.toISODate(gridStart))
+      .lte("data", U.toISODate(gridEnd))
+      .order("data", { ascending: true });
+    const [agendaRes0, horariosRes] = await Promise.all([
+      agendaQuery,
       db
         .from("horarios_aula")
         .select("id, rotulo, hora_inicio, hora_fim")
         .order("hora_inicio", { ascending: true }),
     ]);
 
+    let agendaRes = agendaRes0;
+    if (agendaRes.error || (fonte === "agenda_completa" && !(agendaRes.data || []).length)) {
+      // Pendente/sem permissão ou mês vazio na completa: confirma na pública
+      const pub = await db.from("agenda_publica").select("*")
+        .gte("data", U.toISODate(gridStart)).lte("data", U.toISODate(gridEnd))
+        .order("data", { ascending: true });
+      if (!pub.error && (agendaRes.error || (pub.data || []).length)) agendaRes = pub;
+    }
     const { data, error } = agendaRes;
 
     if (error) {
@@ -168,6 +181,8 @@
                 ? it.periodo
                 : "aula";
               const turma = String(it.turma_nome || "").trim();
+              const professor = String(it.professor_nome || "").trim();
+              const sala = String(it.sala || "").trim();
 
               return `
             <div class="list-item">
@@ -178,11 +193,13 @@
                   it.status === "pendente" ? "Aguardando aprovação" : "Confirmado"
                 }</div>
                 ${
-                  turma
+                  turma || professor || sala
                     ? `<div class="meta cal-day-details">
+                        ${professor ? `<span><b>Professor(a):</b> ${U.escapeHtml(professor)}</span>` : ""}
                         ${turma ? `<span><b>Turma:</b> ${U.escapeHtml(turma)}</span>` : ""}
+                        ${sala ? `<span><b>Sala:</b> ${U.escapeHtml(sala)}</span>` : ""}
                       </div>`
-                    : ""
+                    : `<div class="meta">${U.escapeHtml(String(it.quantidade || ""))} Chromebook(s) — detalhes só para usuários aprovados</div>`
                 }
               </div>
             </div>`;

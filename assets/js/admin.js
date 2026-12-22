@@ -301,26 +301,39 @@
   /* ============================================================
      USUÁRIOS
      ============================================================ */
+  const CARGOS = [
+    ["professor", "Professor(a)"],
+    ["coordenador", "Coordenador(a)"],
+    ["orientador", "Orientador(a)"],
+    ["admin", "Admin"],
+  ];
+
   async function carregarUsuarios() {
-    const { data } = await db.from("perfis").select("*").order("created_at", { ascending: false });
+    const { data } = await db.from("perfis").select("*")
+      .order("aprovado", { ascending: true })
+      .order("created_at", { ascending: false });
     const el = document.getElementById("tabela-usuarios");
     if (!el) return;
 
     if (!data?.length) {
-      el.innerHTML = `<tr><td colspan="6" class="empty">Nenhum usuário.</td></tr>`;
+      el.innerHTML = `<tr><td colspan="8" class="empty">Nenhum usuário.</td></tr>`;
       return;
     }
     el.innerHTML = data
       .map(
         (u) => `
-      <tr>
+      <tr${u.aprovado ? "" : ' style="background:#fff7e0"'}>
         <td>${U.escapeHtml(u.nome || "—")}</td>
         <td>${U.escapeHtml(u.email || "—")}</td>
+        <td>${u.aprovado ? '<span class="badge on">Aprovado</span>' : '<span class="badge tipo">Pendente</span>'}</td>
         <td>
           <select class="select" data-cargo="${u.id}" style="padding:.3rem .5rem">
-            <option value="professor" ${u.cargo === "professor" ? "selected" : ""}>Professor</option>
-            <option value="admin" ${u.cargo === "admin" ? "selected" : ""}>Admin</option>
+            ${CARGOS.map(([v, r]) => `<option value="${v}" ${u.cargo === v ? "selected" : ""}>${r}</option>`).join("")}
           </select>
+        </td>
+        <td>
+          <input class="input" data-sigla="${u.id}" value="${U.escapeHtml(u.sigla_colegio || "")}"
+                 placeholder="Ex.: CACLI" maxlength="12" style="padding:.3rem .5rem;max-width:110px;text-transform:uppercase" />
         </td>
         <td>
           <button class="btn btn-ghost btn-sm" data-log-user="${u.id}" title="Ver falhas de agendamento">&#62;_ Log</button>
@@ -328,22 +341,59 @@
         <td>${U.formatDate(u.created_at?.slice(0, 10))}</td>
         <td>
           <div class="row-actions">
+            ${u.aprovado ? "" : `<button class="btn btn-primary btn-sm" data-aprovar-user="${u.id}">Aprovar</button>`}
             <button class="btn btn-ghost btn-sm" data-edit-user="${u.id}">Editar</button>
+            ${u.cargo === "admin" ? "" : `<button class="btn btn-ghost btn-sm" data-excluir-user="${u.id}" style="color:#c0392b">Excluir</button>`}
           </div>
         </td>
       </tr>`
       )
       .join("");
 
+    const campo = (attr, id) => el.querySelector(`[${attr}="${id}"]`);
+
+    el.querySelectorAll("[data-aprovar-user]").forEach((btn) =>
+      btn.addEventListener("click", async () => {
+        const id = btn.dataset.aprovarUser;
+        const cargo = campo("data-cargo", id)?.value || "professor";
+        const sigla = (campo("data-sigla", id)?.value || "").trim().toUpperCase();
+        if (!sigla && !confirm("Aprovar sem sigla do colégio?")) return;
+        const { error } = await db.from("perfis")
+          .update({ aprovado: true, cargo, sigla_colegio: sigla || null }).eq("id", id);
+        if (error) return U.toast(error.message, "error");
+        U.toast("Usuário aprovado!", "success");
+        carregarUsuarios();
+      })
+    );
+
     el.querySelectorAll("[data-cargo]").forEach((sel) =>
       sel.addEventListener("change", async () => {
-        const anterior = sel.value === "admin" ? "professor" : "admin";
         const { error } = await db.from("perfis").update({ cargo: sel.value }).eq("id", sel.dataset.cargo);
-        if (error) {
-          sel.value = anterior;
-          return U.toast(error.message, "error");
-        }
+        if (error) { carregarUsuarios(); return U.toast(error.message, "error"); }
         U.toast("Cargo atualizado.", "success");
+        carregarUsuarios();
+      })
+    );
+
+    el.querySelectorAll("[data-sigla]").forEach((inp) =>
+      inp.addEventListener("change", async () => {
+        const sigla = inp.value.trim().toUpperCase();
+        const { error } = await db.from("perfis")
+          .update({ sigla_colegio: sigla || null }).eq("id", inp.dataset.sigla);
+        if (error) return U.toast(error.message, "error");
+        inp.value = sigla;
+        U.toast("Sigla atualizada.", "success");
+      })
+    );
+
+    el.querySelectorAll("[data-excluir-user]").forEach((btn) =>
+      btn.addEventListener("click", async () => {
+        const u = data.find((x) => x.id === btn.dataset.excluirUser);
+        if (!confirm(`Excluir o usuário ${u?.nome || u?.email || ""}?\nIsso remove o perfil e o login. Não dá para desfazer.`)) return;
+        const { error } = await db.rpc("excluir_usuario", { p_id: btn.dataset.excluirUser });
+        if (error) return U.toast(error.message, "error");
+        U.toast("Usuário excluído.", "success");
+        carregarUsuarios();
       })
     );
 

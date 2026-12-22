@@ -79,6 +79,12 @@
     if (!session) return;
 
     perfil = await Auth.getPerfil(session.user.id);
+    if (perfil && perfil.aprovado === false) {
+      document.querySelector("main")?.insertAdjacentHTML("afterbegin",
+        '<div class="card" style="margin:1rem"><h2>Aguardando aprovação</h2><p>Sua conta foi criada e está aguardando aprovação do administrador, que definirá seu cargo e a sigla do colégio. Você ainda não pode fazer agendamentos.</p></div>');
+      if (form) form.hidden = true;
+      return;
+    }
     turmas = await Horarios.listarTurmas();
     preencherTurmas();
 

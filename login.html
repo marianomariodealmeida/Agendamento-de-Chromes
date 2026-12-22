@@ -54,6 +54,7 @@
 
         <div class="tabs">
           <button class="tab active" data-tab="login" type="button">Entrar</button>
+          <button class="tab" data-tab="cadastro" type="button">Criar conta</button>
         </div>
 
         <!-- LOGIN -->
@@ -70,7 +71,22 @@
         </form>
 
         <!-- CADASTRO -->
-        <p class="auth-note">Não tem conta? Procure o administrador do sistema para criar seu acesso.</p>
+        <form id="form-cadastro" hidden>
+          <div class="field">
+            <label for="cad-nome">Nome completo</label>
+            <input class="input" type="text" id="cad-nome" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="cad-email">E-mail</label>
+            <input class="input" type="email" id="cad-email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="cad-senha">Senha (mínimo 8 caracteres)</label>
+            <input class="input" type="password" id="cad-senha" autocomplete="new-password" required />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+          <p class="auth-note">Após o cadastro, sua conta fica aguardando aprovação do administrador, que define seu cargo e a sigla do colégio.</p>
+        </form>
       </div>
     </div>
   </main>
