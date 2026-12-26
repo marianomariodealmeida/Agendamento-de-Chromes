@@ -1,12 +1,12 @@
 name: Keep-alive Supabase
 
 # Projetos free do Supabase são pausados após alguns dias sem uso.
-# Este workflow faz um GET leve a cada 3 dias para manter o projeto acordado.
+# Este workflow faz um GET leve 3x ao dia para manter o projeto acordado.
 # Usa a anon key que já está pública no repositório — não precisa de segredo.
 
 on:
   schedule:
-    - cron: "17 6 */3 * *"
+    - cron: "17 6,14,22 * * *"
   workflow_dispatch:
 
 permissions:
